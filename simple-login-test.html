@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple Login Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 400px; margin: 50px auto; padding: 20px; }
+        input, button { width: 100%; padding: 10px; margin: 5px 0; box-sizing: border-box; }
+        button { background: #007bff; color: white; border: none; cursor: pointer; }
+        .result { margin-top: 20px; padding: 10px; border-radius: 5px; }
+        .success { background: #d4edda; color: #155724; }
+        .error { background: #f8d7da; color: #721c24; }
+    </style>
+</head>
+<body>
+    <h2>🔐 Simple Login Test</h2>
+    
+    <form id="loginForm">
+        <input type="email" id="email" value="demo@srscashews.com" placeholder="Email" required>
+        <input type="password" id="password" value="demo123" placeholder="Password" required>
+        <button type="submit">Login</button>
+    </form>
+    
+    <div id="result"></div>
+    
+    <button onclick="showUsers()">Show Stored Users</button>
+    <button onclick="clearStorage()">Clear Storage</button>
+
+    <script>
+        // Create default users immediately
+        const defaultUsers = [
+            { id: '1', name: 'Demo User', email: 'demo@srscashews.com', password: 'demo123' },
+            { id: '2', name: 'Test User', email: 'test@gmail.com', password: 'test123' }
+        ];
+        
+        // Store users
+        localStorage.setItem('srs_cashews_users', JSON.stringify(defaultUsers));
+        console.log('Users stored:', defaultUsers);
+        
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value.trim();
+            const result = document.getElementById('result');
+            
+            console.log('Login attempt:', { email, password });
+            
+            // Get users
+            const users = JSON.parse(localStorage.getItem('srs_cashews_users') || '[]');
+            console.log('Stored users:', users);
+            
+            // Find user
+            const user = users.find(u => u.email === email && u.password === password);
+            console.log('Found user:', user);
+            
+            if (user) {
+                result.className = 'result success';
+                result.innerHTML = `✅ Success! Welcome ${user.name}!<br><a href=".vscode/customer.html">Go to Store</a>`;
+                localStorage.setItem('srs_cashews_current_user', JSON.stringify(user));
+            } else {
+                result.className = 'result error';
+                result.innerHTML = '❌ Login failed! Check console for details.';
+            }
+        });
+        
+        function showUsers() {
+            const users = JSON.parse(localStorage.getItem('srs_cashews_users') || '[]');
+            alert('Stored users: ' + JSON.stringify(users, null, 2));
+        }
+        
+        function clearStorage() {
+            localStorage.clear();
+            alert('Storage cleared!');
+            location.reload();
+        }
+    </script>
+</body>
+</html>
